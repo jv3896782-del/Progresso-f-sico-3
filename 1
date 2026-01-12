@@ -1,0 +1,129 @@
+!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Calorias</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+
+  <meta name="theme-color" content="#4CAF50">
+</head>
+<body>
+
+  <h1>Controle de Calorias</h1>
+
+  <input type="text" id="food" placeholder="Alimento">
+  <input type="number" id="cal" placeholder="Calorias">
+  <button onclick="addMeal()">Adicionar</button>
+
+  <h2>Total: <span id="total">0</span> kcal</h2>
+
+  <ul id="list"></ul>
+
+  <script src="script.js"></script>
+</body>
+</html>body {
+  font-family: Arial, sans-serif;
+  background: #f2f2f2;
+  text-align: center;
+  padding: 20px;
+}
+
+input, button {
+  padding: 10px;
+  margin: 5px;
+  font-size: 16px;
+}
+
+button {
+  background: #4CAF50;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #43a047;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  background: white;
+  margin: 5px;
+  padding: 10px;
+  border-radius: 5px;
+}let total = 0;
+
+function addMeal() {
+  const food = document.getElementById("food").value;
+  const cal = Number(document.getElementById("cal").value);
+
+  if (food === "" || cal <= 0) return;
+
+  total += cal;
+
+  document.getElementById("total").innerText = total;
+
+  const li = document.createElement("li");
+  li.textContent = `${food} - ${cal} kcal`;
+
+  document.getElementById("list").appendChild(li);
+
+  document.getElementById("food").value = "";
+  document.getElementById("cal").value = "";
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}{
+  "name": "Controle de Calorias",
+  "short_name": "Calorias",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4CAF50",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}self.addEventListener("install", event => {
+  event.waitUntil(
+    caches.open("calorias-cache").then(cache => {
+      return cache.addAll([
+        "./",
+        "./index.html",
+        "./style.css",
+        "./script.js"
+      ]);
+    })
+  );
+});
+
+self.addEventListener("fetch", event => {
+  event.respondWith(
+    caches.match(event.request).then(response => {
+      return response || fetch(event.request);
+    })
+  );
+});controle-calorias/
+├── index.html
+├── style.css
+├── script.js
+├── manifest.json
+├── service-worker.js
+├── icon-192.png
+└── icon-512.png
